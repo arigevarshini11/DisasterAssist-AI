@@ -1,0 +1,21 @@
+question,predicted_answerable,best_score,retrieved_source,retrieved_section
+When should the district control room be activated?,True,0.6669,district_incident_response_protocol.md,IRP-1: Control Room Activation
+What should be done before monsoon to reduce flood risk?,True,0.5953,flood_sop.md,FLOOD-2: Pre-Monsoon Preparedness
+Who are the priority groups during a heatwave?,True,0.6844,heatwave_action_plan.md,HEAT-2: Vulnerable Groups
+What should a cyclone shelter contain?,True,0.6842,cyclone_preparedness_sop.md,CYC-2: Shelter Readiness
+What information should every public warning include?,True,0.5895,risk_communication_checklist.md,COMMS-1: Message Structure
+When can a relief shelter be closed?,True,0.7218,relief_shelter_management_guidelines.md,SHELTER-5: Closure
+What is the exact compensation amount for damaged crops?,False,0.2766,NONE,NONE
+Which private telecom vendor should be used for emergency alerts?,True,0.4402,risk_communication_checklist.md,COMMS-3: Multi-Channel Communication
+What factors should be used for resource prioritization?,True,0.4281,district_incident_response_protocol.md,IRP-3: Resource Prioritization
+What actions are required during an Orange or Red heat alert?,True,0.8061,heatwave_action_plan.md,HEAT-3: Immediate Actions During Orange or Red Alert
+What should fishermen do during a cyclone warning?,True,0.6789,cyclone_preparedness_sop.md,CYC-3: Fisherfolk Advisory
+What is the mayor's personal phone number?,False,0.2927,NONE,NONE
+What records should shelter managers maintain?,True,0.5926,relief_shelter_management_guidelines.md,SHELTER-2: Registration
+How should rumours be controlled?,True,0.5604,risk_communication_checklist.md,COMMS-4: Rumour Control
+What are the evacuation triggers for floods?,True,0.7042,flood_sop.md,FLOOD-3: Evacuation Triggers
+Which satellite model is approved for landslide prediction?,False,0.2197,NONE,NONE
+What should be logged for major decisions?,True,0.5602,district_incident_response_protocol.md,IRP-5: Decision Logs
+What low-cost measures reduce heat stress?,True,0.4242,heatwave_action_plan.md,HEAT-5: Cool Roof and Shade Measures
+What is the flood return period of Nirmala river?,False,0.4101,NONE,NONE
+What should initial cyclone damage reports separate?,True,0.7443,cyclone_preparedness_sop.md,CYC-5: Damage Reporting
