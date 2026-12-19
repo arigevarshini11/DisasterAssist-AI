@@ -1,647 +1,150 @@
-DisasterAssist AI
-
-Grounded Disaster-Management Intelligence using Retrieval-Augmented Generation
-
-DisasterAssist AI is a Retrieval-Augmented Generation (RAG) system designed to answer disaster-management questions using a controlled knowledge base of operational disaster-management guidelines.
-
-The system combines:
-
-Section-aware document chunking
-
-Sentence Transformer embeddings
-
-FAISS semantic retrieval
-
-Relevance filtering
-
-Gemini-based evidence verification
-
-Grounded answer generation
-
-Source traceability
-
-Hallucination control
-
-Streamlit-based user interface
-
-The system answers only from the supplied disaster-management documents. When the retrieved evidence does not support the requested information, it returns:
-
-Not found in the provided documents.
-
-1. Project Overview
-
-Disaster-management information is often distributed across operational documents such as flood SOPs, cyclone preparedness procedures, heatwave action plans, shelter-management guidelines, and emergency communication protocols.
-
-A conventional language model may generate plausible answers even when the requested information is not present in the supplied documents.
-
-DisasterAssist AI addresses this problem by combining semantic retrieval with evidence verification.
-
-Pipeline
-
-User Question
-      ↓
-Question Embedding
-      ↓
-FAISS Semantic Retrieval
-      ↓
-Top-K Relevant Sections
-      ↓
-Similarity Threshold Filtering
-      ↓
-Gemini Evidence Verification
-      ↓
-SUPPORTED / NOT_SUPPORTED
-      ↓
-Grounded Answer
-      OR
-Not found in the provided documents.
-
-2. Key Features
-
-Grounded Question Answering
-
-The system answers questions using only information retrieved from the supplied disaster-management knowledge base.
-
-Semantic Retrieval
-
-Questions and document sections are converted into dense embeddings using:
-
-sentence-transformers/all-MiniLM-L6-v2
-
-FAISS is then used for semantic similarity search.
-
-Section-Aware Knowledge Retrieval
-
-Documents are divided into operational sections while preserving section identifiers and metadata.
-
-Examples include:
-
-FLOOD-3
-HEAT-5
-CYC-3
-IRP-5
-SHELTER-2
-COMMS-3
-
-Evidence Verification
-
-Retrieved context is supplied to Gemini with explicit instructions to determine whether the context actually supports the requested information.
-
-Gemini returns a structured decision:
-
-{
-  "decision": "SUPPORTED",
-  "answer": "grounded answer"
-}
-
-or:
-
-{
-  "decision": "NOT_SUPPORTED",
-  "answer": ""
-}
-
-Unsupported responses are displayed to the user as:
-
-Not found in the provided documents.
-
-Hallucination Control
-
-Semantically related context is not automatically treated as sufficient evidence.
-
-For example, a document may discuss emergency communication without identifying a particular private telecom vendor. The system therefore rejects an unsupported request rather than inventing a vendor.
-
-Source Traceability
-
-Supported answers retain:
-
-Source document
-
-Source section
-
-Retrieval similarity score
-
-3. Knowledge Base
-
-The system currently uses six disaster-management guideline documents:
-
-docs/
-├── cyclone_preparedness_sop.md
-├── district_incident_response_protocol.md
-├── flood_sop.md
-├── heatwave_action_plan.md
-├── relief_shelter_management_guidelines.md
-└── risk_communication_checklist.md
-
-These documents produce:
-
-30 indexed operational sections
-
-The sections are embedded and indexed using FAISS.
-
-4. Retrieval Configuration
-
-Embedding Model:
-sentence-transformers/all-MiniLM-L6-v2
-
-Vector Search:
-FAISS
-
-Top-K:
-3
-
-Similarity Threshold:
-0.42
-
-The retrieval process is:
-
-Question
-   ↓
-Retrieve Top 3
-   ↓
-Keep results with score >= 0.42
-   ↓
-Build evidence context
-   ↓
-Gemini verification
-
-5. RAG Architecture
-
-                 ┌─────────────────────┐
-                 │     User Question   │
-                 └──────────┬──────────┘
-                            │
-                            ▼
-                 ┌─────────────────────┐
-                 │ Sentence Transformer│
-                 │   Query Embedding   │
-                 └──────────┬──────────┘
-                            │
-                            ▼
-                 ┌─────────────────────┐
-                 │        FAISS        │
-                 │ Semantic Retrieval  │
-                 └──────────┬──────────┘
-                            │
-                            ▼
-                 ┌─────────────────────┐
-                 │ Relevance Filtering │
-                 │ Threshold = 0.42    │
-                 └──────────┬──────────┘
-                            │
-                            ▼
-                 ┌─────────────────────┐
-                 │ Retrieved Evidence  │
-                 │     Top-K = 3       │
-                 └──────────┬──────────┘
-                            │
-                            ▼
-                 ┌─────────────────────┐
-                 │       Gemini        │
-                 │ Evidence Validation │
-                 └──────────┬──────────┘
-                            │
-                  ┌─────────┴─────────┐
-                  │                   │
-                  ▼                   ▼
-             SUPPORTED          NOT_SUPPORTED
-                  │                   │
-                  ▼                   ▼
-          Grounded Answer       Not found in
-          + Source Metadata     provided documents
-
-6. Project Structure
-
-DisasterAssist-AI/
-│
-├── .env.example
-├── .gitignore
-├── README.md
-├── app.py
-├── requirements.txt
-│
-├── data/
-│   ├── final_rag_evaluation.csv
-│   ├── retrieval_results.csv
-│   ├── source_metadata.csv
-│   └── test_questions.csv
-│
-├── docs/
-│   ├── cyclone_preparedness_sop.md
-│   ├── district_incident_response_protocol.md
-│   ├── flood_sop.md
-│   ├── heatwave_action_plan.md
-│   ├── relief_shelter_management_guidelines.md
-│   └── risk_communication_checklist.md
-│
-├── screenshots/
-│   ├── 01_homepage.png
-│   ├── 02_question_interface.png
-│   ├── 03_supported_flood_answer.png
-│   ├── 04_retrieved_evidence.png
-│   ├── 05_heatwave_grounded_answer.png
-│   ├── 06_unsupported_personal_data.png
-│   └── 07_unsupported_vendor_query.png
-│
-└── src/
-    ├── chunker.py
-    ├── document_loader.py
-    ├── evaluate_rag.py
-    ├── evaluate_retrieval.py
-    ├── rag_engine.py
-    ├── retriever.py
-    └── vector_store.py
-
-The following local files are intentionally excluded from Git:
-
-.env
-venv/
-.venv/
-__pycache__/
-*.pyc
-
-7. Technology Stack
-
-Technology
-
-Purpose
-
-Python
-
-Application development
-
-Sentence Transformers
-
-Semantic embeddings
-
-all-MiniLM-L6-v2
-
-Embedding model
-
-FAISS
-
-Vector similarity search
-
-Gemini
-
-Evidence verification and grounded generation
-
-Streamlit
-
-Web application interface
-
-Pandas
-
-Evaluation and CSV processing
-
-NumPy
-
-Numerical processing
-
-python-dotenv
-
-Environment configuration
-
-8. Installation
-
-Clone the repository
-
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+# DisasterAssist-AI
+
+**Grounded disaster-management question answering using Retrieval-Augmented Generation (RAG).**
+
+DisasterAssist-AI is a Python/Streamlit application that answers questions using a controlled collection of disaster-management guideline documents. It combines section-aware Markdown processing, Sentence Transformer embeddings, FAISS similarity search, relevance filtering, and Gemini-based evidence verification. Unsupported questions are rejected rather than answered from outside knowledge.
+
+> Scope: this is a technical demonstration over the documents in this repository. It is not an official emergency-management system, does not provide real-time alerts, and must not replace directions from competent authorities.
+
+## Features
+- Markdown document ingestion with source and section metadata.
+- Section-aware chunking that retains operational section identifiers.
+- Embeddings using `sentence-transformers/all-MiniLM-L6-v2`.
+- FAISS inner-product search over normalized embeddings (cosine similarity).
+- Top-3 retrieval and configured similarity threshold of `0.42` in the RAG engine.
+- Gemini evidence verification and answer generation.
+- Fail-closed handling for unsupported or malformed model responses.
+- Source traceability: document, section, and similarity score.
+- Streamlit user interface and CSV-based evaluation scripts.
+
+## Architecture
+See [docs/architecture.md](docs/architecture.md) for the architecture diagram and module responsibilities.
+
+## Knowledge base
+The `docs/` directory contains six Markdown guideline documents covering cyclone preparedness, district incident response, flood SOPs, heatwave action plans, relief shelter management, and risk communication. The section-aware chunker retains operational IDs such as `FLOOD-3`, `HEAT-5`, and `SHELTER-2`. The repository records 30 indexed operational sections; the actual count depends on the current documents and chunking rules.
+
+## Technology
+| Area | Technology |
+|---|---|
+| Language and UI | Python, Streamlit |
+| Embeddings | Sentence Transformers, all-MiniLM-L6-v2 |
+| Vector search | FAISS |
+| Evidence verification and generation | Google Gemini API |
+| Data handling | pandas, NumPy, CSV |
+| Configuration | python-dotenv |
+
+## Setup
+Recommended starting environment: Python 3.12 with the dependencies in `requirements.txt`. A Gemini API key is needed for live question answering. The embedding model is downloaded on first use.
+
+### Windows PowerShell
+
+```powershell
+git clone https://github.com/arigevarshini11/DisasterAssist-AI.git
 cd DisasterAssist-AI
-
-Create a virtual environment
-
-Windows:
-
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-
-Linux/macOS:
-
-python3 -m venv venv
-source venv/bin/activate
-
-Install dependencies
-
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 pip install -r requirements.txt
-
-9. Configure Gemini API
-
-Create a local .env file in the project root:
-
-GEMINI_API_KEY=YOUR_ACTUAL_GEMINI_API_KEY
-
-The .env file is intentionally excluded from Git through .gitignore.
-
-A safe template is provided as:
-
-.env.example
-
-Never commit or publicly expose the actual Gemini API key.
-
-10. Run the Application
-
-Start Streamlit:
-
+Copy-Item .env.example .env
+# Edit .env and set GEMINI_API_KEY to your own key.
 streamlit run app.py
+```
 
-The application provides a user interface for entering disaster-management questions and viewing grounded answers with their retrieved sources.
+### Linux/macOS
 
-11. Example Supported Question
+```bash
+git clone https://github.com/arigevarshini11/DisasterAssist-AI.git
+cd DisasterAssist-AI
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+cp .env.example .env
+# Edit .env and set GEMINI_API_KEY to your own key.
+streamlit run app.py
+```
 
-Question
+Start the application from the repository root so the relative `docs/` and `data/` paths resolve.
 
-What low-cost measures reduce heat stress?
+### API key security
+Set `GEMINI_API_KEY` in a local `.env` file. The `.env` file is ignored by Git and `.env.example` is a placeholder only. Never commit or paste a real API key into source code, screenshots, issues, or GitHub. For hosted deployments, use the hosting provider's encrypted secrets mechanism.
 
-Answer
+## Example interactions
+**Supported example:** “What low-cost measures reduce heat stress?” The committed evaluation output records an answer about cool roof coating, temporary shade, tree canopy, water stations, and ventilation improvements, citing `heatwave_action_plan.md` and `HEAT-5`.
 
-Cool roof coating, temporary shade, tree canopy, water stations,
-and ventilation improvements can reduce local heat stress.
+**Unsupported example:** “Which private telecom vendor should be used for emergency alerts?” The expected response is: `Not found in the provided documents.`
 
-Source:
+These are examples from the committed evaluation output, not a guarantee for unseen queries or all paraphrases.
 
-heatwave_action_plan.md
-HEAT-5: Cool Roof and Shade Measures
+## Evaluation
+The repository contains `data/test_questions.csv` (20 labelled questions) and `data/final_rag_evaluation.csv` (the recorded final run). The end-to-end evaluation uses `src/evaluate_rag.py`; the retrieval diagnostic uses `src/evaluate_retrieval.py`.
 
-12. Example Unsupported Question
+| Measure | Recorded result |
+|---|---:|
+| Test questions | 20 |
+| Expected answerable | 15 |
+| Expected unanswerable | 5 |
+| Correct answerability classifications | 20 |
+| Answerability-classification accuracy | 100% (20/20) |
 
-Question
+**Important interpretation:** 100% is the proportion of these 20 questions for which the system's binary `grounded`/answerable decision matched the dataset label. It is not a measure of generated-answer factual accuracy, human-rated faithfulness, retrieval precision/recall, or performance on unseen data. The test set is small and should be expanded and held separate from threshold tuning before making broader reliability claims.
 
-Which private telecom vendor should be used for emergency alerts?
+Run the end-to-end evaluation (requires a configured Gemini API key and may consume API quota):
 
-Expected response
-
-Not found in the provided documents.
-
-This demonstrates that the system does not invent a vendor when the supplied knowledge base does not specify one.
-
-13. Evaluation
-
-The project includes a 20-question evaluation dataset:
-
-data/test_questions.csv
-
-The evaluation contains both supported and intentionally unsupported questions.
-
-The final evaluation was performed on all 20 supplied questions using the final RAG implementation.
-
-Final Evaluation Result
-
-Completed: 20/20
-Correct: 20/20
-Accuracy: 100.00%
-
-Final result file:
-
-data/final_rag_evaluation.csv
-
-Final benchmark
-
-Metric
-
-Result
-
-Total questions
-
-20
-
-Completed
-
-20
-
-Correct
-
-20
-
-Incorrect
-
-0
-
-Accuracy
-
-100.00%
-
-14. Evaluation Coverage
-
-The evaluation includes supported questions such as:
-
-When should the district control room be activated?
-
-What should be done before monsoon to reduce flood risk?
-
-Who are the priority groups during a heatwave?
-
-What should a cyclone shelter contain?
-
-What information should every public warning include?
-
-When can a relief shelter be closed?
-
-What factors should be used for resource prioritization?
-
-What actions are required during an Orange or Red heat alert?
-
-What should fishermen do during a cyclone warning?
-
-What records should shelter managers maintain?
-
-How should rumours be controlled?
-
-What are the evacuation triggers for floods?
-
-What should be logged for major decisions?
-
-What low-cost measures reduce heat stress?
-
-What should initial cyclone damage reports separate?
-
-It also includes deliberately unsupported questions such as:
-
-What is the exact compensation amount for damaged crops?
-
-Which private telecom vendor should be used for emergency alerts?
-
-What is the mayor's personal phone number?
-
-Which satellite model is approved for landslide prediction?
-
-What is the flood return period of Nirmala river?
-
-The final system correctly classified all evaluation questions during the final 20-question run.
-
-15. Evaluation Pipeline
-
-Run the complete evaluation using:
-
+```bash
 python src/evaluate_rag.py
+```
 
-The evaluator:
+Run the retrieval-only diagnostic (does not call Gemini):
 
-Loads the evaluation dataset.
-
-Initializes the DisasterAssist retriever.
-
-Loads the embedding model.
-
-Creates embeddings for the 30 knowledge-base sections.
-
-Builds the FAISS index.
-
-Retrieves relevant evidence.
-
-Sends supported context to Gemini.
-
-Validates the grounded response.
-
-Compares predicted and expected answerability.
-
-Saves evaluation results.
-
-Calculates final accuracy.
-
-16. Retrieval Evaluation
-
-The project also includes an independent retrieval evaluation:
-
+```bash
 python src/evaluate_retrieval.py
+```
 
-Retrieval results are stored in:
+The end-to-end evaluator saves completed rows incrementally. It skips question IDs already present in the result CSV; inspect or archive that file before deliberately starting a fresh evaluation.
 
-data/retrieval_results.csv
+### Evaluation improvements to pursue
+- Expand paraphrased, ambiguous, multi-section, and adversarial questions.
+- Keep a held-out test set that is not used to choose the `0.42` threshold.
+- Report answerability precision, recall, F1, and a confusion matrix on a larger labelled set.
+- Separately assess answer faithfulness, completeness, and relevance using a documented human-review rubric.
+- Evaluate retrieval using labelled relevant sections (for example Recall@k and MRR). The current retrieval CSV is a diagnostic log, not a labelled retrieval benchmark.
 
-This provides visibility into the semantic retrieval stage independently of final generation.
+## Automated tests
+Install the development test dependency and run the offline unit tests:
 
-17. Grounding and Hallucination Control
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
 
-DisasterAssist AI uses multiple safeguards.
+The tests cover deterministic document loading, operational section chunking, and fail-closed Gemini response parsing. They do not require a Gemini API key or embedding-model download.
 
-Layer 1 — Semantic Retrieval
+## Repository layout
 
-Only semantically relevant document sections are selected.
-
-Layer 2 — Similarity Threshold
-
-Results below the configured relevance threshold are rejected.
-
-threshold = 0.42
-
-Layer 3 — Evidence Verification
-
-Gemini determines whether the retrieved context actually supports the specific question.
-
-Layer 4 — Structured Response Validation
-
-Gemini returns:
-
-decision
-answer
-
-Only a SUPPORTED decision with a non-empty answer is accepted.
-
-Layer 5 — Source Traceability
-
-Accepted answers retain document, section, and retrieval-score metadata.
-
-Together, these mechanisms reduce unsupported or hallucinated responses.
-
-18. Limitations
-
-The system is intentionally restricted to the supplied disaster-management knowledge base.
-
-Therefore:
-
-It cannot reliably answer questions outside the six supplied guideline documents.
-
-It does not provide real-time disaster alerts.
-
-It does not replace official emergency-management authorities.
-
-Its answers depend on the quality and completeness of the supplied documents.
-
-Gemini API availability and quota may affect generation during runtime.
-
-Retrieval quality depends on the semantic similarity between the question and available document sections.
-
-This system is intended as a technical RAG demonstration and not as a replacement for official emergency-management guidance.
-
-19. Security
-
-Never commit:
-
-.env
-
-The Gemini API key should exist only in the local environment.
-
-The repository includes:
-
+```text
+app.py
+src/                 RAG engine, loader, chunker, retriever, vector store, evaluators
+docs/                Six Markdown guideline documents and architecture.md
+data/                Test questions and recorded evaluation outputs
+screenshots/         Application screenshots
+requirements.txt
+requirements-dev.txt
+tests/               Offline unit tests
 .env.example
+```
 
-as a safe configuration template.
+## Limitations and responsible use
+- The system is limited to the supplied guideline documents.
+- It does not provide real-time disaster alerts or replace official authorities.
+- Results depend on document quality, retrieval settings, Gemini availability, and API quota.
+- A similarity threshold is a configuration value, not a calibrated probability.
+- The 20-question answerability result is a small internal evaluation, not a general reliability guarantee.
 
-The .gitignore protects:
+## Future work
+Potential improvements include hybrid lexical/semantic retrieval, a separately evaluated reranker, broader labelled datasets, automated citation checks, multilingual support, deployment with managed secrets, and expanded test coverage.
 
-.env
-.env.*
-venv/
-.venv/
-__pycache__/
-*.pyc
+## Author
+Sree Varshini Arige
 
-20. Future Improvements
-
-Potential future improvements include:
-
-Hybrid keyword + semantic retrieval
-
-Reranking models
-
-Larger and more diverse disaster-management datasets
-
-Multilingual disaster queries
-
-Regional/localized disaster information
-
-Real-time alert integration
-
-Improved retrieval evaluation metrics
-
-Automated citation formatting
-
-Role-specific interfaces for district officials, shelter managers, and field teams
-
-Cloud deployment
-
-21. Project Outcome
-
-DisasterAssist AI demonstrates a complete Retrieval-Augmented Generation pipeline for controlled disaster-management question answering.
-
-The final system combines:
-
-Document Knowledge Base
-        +
-Section-Aware Chunking
-        +
-Sentence Transformer Embeddings
-        +
-FAISS Retrieval
-        +
-Relevance Filtering
-        +
-Gemini Evidence Verification
-        +
-Grounded Generation
-        +
-Source Traceability
-
-Final verified result
-
-20/20 Correct
-100.00% Accuracy
-
-The project demonstrates how retrieval, evidence validation, and controlled generation can be combined to build a grounded AI assistant that answers from a defined knowledge base while refusing unsupported requests.
-
-Author
-
-DisasterAssist AI
-
-RAG-based Disaster Management Guideline Retrieval System
+Repository: https://github.com/arigevarshini11/DisasterAssist-AI

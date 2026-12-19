@@ -15,6 +15,12 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from rag_engine import DisasterRAG
+from document_loader import load_markdown_documents
+from chunker import create_chunks
+
+# Derive dashboard counts from the committed knowledge base.
+PROJECT_DOCUMENTS = load_markdown_documents(str(PROJECT_ROOT / "docs"))
+PROJECT_SECTIONS = create_chunks(PROJECT_DOCUMENTS)
 
 
 # ---------------------------------------------------------
@@ -137,9 +143,9 @@ col1, col2, col3, col4 = st.columns(4)
 
 with col1:
     st.markdown(
-        """
+        f"""
         <div class="status-card">
-            <div class="status-number">6</div>
+            <div class="status-number">{len(PROJECT_DOCUMENTS)}</div>
             <div class="status-label">Guideline Documents</div>
         </div>
         """,
@@ -148,9 +154,9 @@ with col1:
 
 with col2:
     st.markdown(
-        """
+        f"""
         <div class="status-card">
-            <div class="status-number">30</div>
+            <div class="status-number">{len(PROJECT_SECTIONS)}</div>
             <div class="status-label">Indexed Sections</div>
         </div>
         """,
@@ -418,8 +424,8 @@ are embedded using the same model and matched using cosine
 similarity.
 
 **5. Relevance filtering**  
-Weak retrieval results are filtered using an empirically
-calibrated similarity threshold.
+Weak retrieval results are filtered using a configured
+similarity threshold (0.42).
 
 **6. Grounded generation**  
 Retrieved evidence is supplied to Gemini with instructions to

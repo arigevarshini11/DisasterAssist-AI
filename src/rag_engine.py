@@ -1,10 +1,10 @@
-import json
 import os
 
 from dotenv import load_dotenv
 from google import genai
 
 from retriever import DisasterRetriever
+from response_validation import parse_grounded_response
 
 
 # ---------------------------------------------------------
@@ -203,24 +203,9 @@ CONTEXT:
                 "grounded": False
             }
 
-        try:
-            model_output = json.loads(response.text)
-        except (json.JSONDecodeError, TypeError):
-            return {
-                "answer": "Not found in the provided documents.",
-                "sources": [],
-                "grounded": False
-            }
+        answer_text = parse_grounded_response(response.text)
 
-        decision = str(
-            model_output.get("decision", "")
-        ).strip().upper()
-
-        answer_text = str(
-            model_output.get("answer", "")
-        ).strip()
-
-        if decision != "SUPPORTED" or not answer_text:
+        if answer_text is None:
             return {
                 "answer": "Not found in the provided documents.",
                 "sources": [],
